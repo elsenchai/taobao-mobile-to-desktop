@@ -1,8 +1,9 @@
 // ==UserScript==
 // @name         Taobao Mobile to Desktop
-// @namespace    http://tampermonkey.net/
+// @namespace    https://github.com/elsenchai/taobao-mobile-to-desktop
 // @version      2.0
 // @description  Redirect mobile Taobao item links to desktop with fallback parsing and loop protection
+// @license      MIT
 // @match        *://*.m.taobao.com/*
 // @match        *://m.intl.taobao.com/*
 // @match        *://world.taobao.com/item/*
@@ -11,8 +12,6 @@
 // @exclude      *://*.m.taobao.com/*/login*
 // @exclude      *://*.m.taobao.com/*/cart*
 // @exclude      *://*.m.taobao.com/*/order*
-// @updateURL    https://raw.githubusercontent.com/elsenchai/taobao-mobile-to-desktop/main/taobao-mobile-to-desktop.user.js
-// @downloadURL  https://raw.githubusercontent.com/elsenchai/taobao-mobile-to-desktop/main/taobao-mobile-to-desktop.user.js
 // @run-at       document-start
 // @grant        none
 // ==/UserScript==
