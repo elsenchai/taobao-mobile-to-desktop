@@ -1,6 +1,6 @@
 # Taobao Mobile to Desktop
 
-![CI](https://github.com/elsenchai/taobao-mobile-to-desktop/actions/workflows/workflow-lint.yml/badge.svg)
+![CI](https://github.com/elsenchai/taobao-mobile-to-desktop/actions/workflows/lint.yml/badge.svg)
 ![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)
 ![Version](https://img.shields.io/badge/version-3.0-orange.svg)
 
