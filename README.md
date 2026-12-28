@@ -1,6 +1,6 @@
 # Taobao Mobile to Desktop
 
-![CI](https://github.com/elsenchai/taobao-mobile-to-desktop/actions/workflows/workflow-lint.yml/badge.svg)
+![CI](https://github.com/elsenchai/taobao-mobile-to-desktop/actions/workflows/lint.yml/badge.svg)
 ![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)
 ![Version](https://img.shields.io/badge/version-3.0-orange.svg)
 [![Greasy Fork](https://img.shields.io/greasyfork/dt/613369?label=Greasy%20Fork%20Installs&color=670000)](https://greasyfork.org/en/scripts/613369-taobao-mobile-to-desktop)
