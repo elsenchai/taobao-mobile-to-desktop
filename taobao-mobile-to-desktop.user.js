@@ -1,9 +1,11 @@
 // ==UserScript==
 // @name         Taobao Mobile to Desktop
 // @namespace    https://github.com/elsenchai/taobao-mobile-to-desktop
-// @version      3.0
-// @description  Redirect mobile Taobao/Tmall item links to desktop with 0-account pause toggle, SPA navigation support, loop protection, and shunt fix. Zero tracking, zero external dependencies.
+// @version      3.1
+// @description  Redirect mobile Taobao/Tmall item links to desktop with SKU preservation, 0-account pause toggle, SPA navigation support, loop protection, and shunt fix. Zero tracking, zero external dependencies.
 // @license      MIT
+// @homepageURL  https://github.com/elsenchai/taobao-mobile-to-desktop
+// @supportURL   https://github.com/elsenchai/taobao-mobile-to-desktop/issues
 // @icon         https://img.alicdn.com/tfs/TB1yvFEXgMPMeJjy1XdXXasrXXa-192-192.png
 // @match        *://*.m.taobao.com/*
 // @match        *://m.intl.taobao.com/*
@@ -13,8 +15,6 @@
 // @exclude      *://*.m.taobao.com/*/login*
 // @exclude      *://*.m.taobao.com/*/cart*
 // @exclude      *://*.m.taobao.com/*/order*
-// @homepageURL  https://github.com/elsenchai/taobao-mobile-to-desktop
-// @supportURL   https://github.com/elsenchai/taobao-mobile-to-desktop/issues
 // @updateURL    https://raw.githubusercontent.com/elsenchai/taobao-mobile-to-desktop/main/taobao-mobile-to-desktop.user.js
 // @downloadURL  https://raw.githubusercontent.com/elsenchai/taobao-mobile-to-desktop/main/taobao-mobile-to-desktop.user.js
 // @run-at       document-start
@@ -54,32 +54,33 @@
         });
     }
 
-    function extractItemId(url) {
-        const paramKeys = ['id', 'itemId', 'item_id', 'num_iid'];
-
-        // 1. Standard query string
-        for (const key of paramKeys) {
+    function getNumericParam(url, keys) {
+        for (const key of keys) {
             const val = url.searchParams.get(key);
             if (val && /^\d+$/.test(val)) return val;
         }
 
-        // 2. Hash fragment (e.g. #/detail?id=123456)
         if (url.hash) {
             const hashQueryIndex = url.hash.indexOf('?');
             if (hashQueryIndex !== -1) {
                 const hashParams = new URLSearchParams(url.hash.slice(hashQueryIndex + 1));
-                for (const key of paramKeys) {
+                for (const key of keys) {
                     const val = hashParams.get(key);
                     if (val && /^\d+$/.test(val)) return val;
                 }
             }
         }
 
-        // 3. Path-based formats (e.g. /item/123456.htm or /detail/123456)
-        const pathMatch = url.href.match(/\/(?:item|detail)\/(\d+)(?:\.htm|\/|$|\?)/i);
-        if (pathMatch) return pathMatch[1];
-
         return null;
+    }
+
+    function extractItemId(url) {
+        const fromParams = getNumericParam(url, ['id', 'itemId', 'item_id', 'num_iid']);
+        if (fromParams) return fromParams;
+
+        // Path-based formats (e.g. /item/123456.htm or /detail/123456)
+        const pathMatch = url.href.match(/\/(?:item|detail)\/(\d+)(?:\.htm|\/|$|\?)/i);
+        return pathMatch ? pathMatch[1] : null;
     }
 
     function canRedirect(itemId) {
@@ -126,45 +127,14 @@
 
         if (!looksLikeItemPage) return;
 
-        // 2. Extract item ID
+        // 2. Extract item ID (and optional numeric skuId)
         const itemId = extractItemId(url);
         if (!itemId) return;
+
+        const skuId = getNumericParam(url, ['skuId', 'sku_id']);
 
         // 3. Guard against redirect loops
         if (!canRedirect(itemId)) return;
 
         // 4. Preserve Tmall vs Taobao destination
-        const targetHost = url.hostname.includes('tmall')
-            ? 'https://detail.tmall.com/item.htm'
-            : 'https://item.taobao.com/item.htm';
-
-        const destination = `${targetHost}?id=${itemId}`;
-        log('Redirecting to', destination);
-        window.location.replace(destination);
-    }
-
-    // Hook SPA history changes without touching page globals
-    function hookSpaNavigation() {
-        const origPushState = history.pushState;
-        const origReplaceState = history.replaceState;
-
-        history.pushState = function (...args) {
-            const result = origPushState.apply(this, args);
-            handleNavigation();
-            return result;
-        };
-
-        history.replaceState = function (...args) {
-            const result = origReplaceState.apply(this, args);
-            handleNavigation();
-            return result;
-        };
-
-        window.addEventListener('popstate', handleNavigation);
-        window.addEventListener('hashchange', handleNavigation);
-    }
-
-    registerMenu();
-    handleNavigation();
-    hookSpaNavigation();
-})();
+        const targetHost
