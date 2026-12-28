@@ -1,8 +1,9 @@
 # Taobao Mobile to Desktop
 
-![CI](https://github.com/elsenchai/taobao-mobile-to-desktop/actions/workflows/lint.yml/badge.svg)
+![CI](https://github.com/elsenchai/taobao-mobile-to-desktop/actions/workflows/workflow-lint.yml/badge.svg)
 ![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)
 ![Version](https://img.shields.io/badge/version-3.0-orange.svg)
+[![Greasy Fork](https://img.shields.io/greasyfork/dt/613369?label=Greasy%20Fork%20Installs&color=670000)](https://greasyfork.org/en/scripts/613369-taobao-mobile-to-desktop)
 
 A lightweight, self-updating Tampermonkey userscript that automatically redirects mobile Taobao & Tmall item links (`m.taobao.com`, `m.intl.taobao.com`, `world.taobao.com`, etc.) to their desktop counterparts—with loop protection, SPA navigation support, and a built-in pause toggle for logged-out browsing.
 
@@ -10,7 +11,8 @@ A lightweight, self-updating Tampermonkey userscript that automatically redirect
 
 ### Install
 
-**[Click here to install from GitHub](https://raw.githubusercontent.com/elsenchai/taobao-mobile-to-desktop/main/taobao-mobile-to-desktop.user.js)**
+* **[Install from Greasy Fork](https://greasyfork.org/en/scripts/613369-taobao-mobile-to-desktop)** *(Recommended)*
+* **[Install directly from GitHub](https://raw.githubusercontent.com/elsenchai/taobao-mobile-to-desktop/main/taobao-mobile-to-desktop.user.js)**
 
 *(Requires [Tampermonkey](https://www.tampermonkey.net/) or a compatible userscript manager. Updates automatically when new versions are released.)*
 
@@ -37,7 +39,7 @@ Desktop Taobao (`item.taobao.com` / `detail.tmall.com`) enforces a server-side l
 ---
 
 <details>
-<summary><strong>简体中文说明 (Chinese)</strong></summary>
+<summary><strong>简体中文说明 (Simplified-Chinese)</strong></summary>
 
 <br>
 
@@ -45,7 +47,8 @@ Desktop Taobao (`item.taobao.com` / `detail.tmall.com`) enforces a server-side l
 
 #### 安装
 
-**[点击此处从 GitHub 安装](https://raw.githubusercontent.com/elsenchai/taobao-mobile-to-desktop/main/taobao-mobile-to-desktop.user.js)**
+* **[点击此处从 Greasy Fork 安装](https://greasyfork.org/en/scripts/613369-taobao-mobile-to-desktop)** *（推荐）*
+* **[点击此处从 GitHub 直接安装](https://raw.githubusercontent.com/elsenchai/taobao-mobile-to-desktop/main/taobao-mobile-to-desktop.user.js)**
 
 *（需要安装 [Tampermonkey](https://www.tampermonkey.net/) 或其他兼容的脚本管理器，支持自动更新。）*
 
