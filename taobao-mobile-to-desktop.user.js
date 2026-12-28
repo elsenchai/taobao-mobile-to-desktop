@@ -1,9 +1,10 @@
 // ==UserScript==
 // @name         Taobao Mobile to Desktop
 // @namespace    https://github.com/elsenchai/taobao-mobile-to-desktop
-// @version      2.1
+// @version      2.2
 // @description  Redirect mobile Taobao item links to desktop with fallback parsing, loop protection, and mos.m.taobao.com shunt fix
 // @license      MIT
+// @icon         https://img.alicdn.com/tfs/TB1yvFEXgMPMeJjy1XdXXasrXXa-192-192.png
 // @match        *://*.m.taobao.com/*
 // @match        *://m.intl.taobao.com/*
 // @match        *://world.taobao.com/item/*
