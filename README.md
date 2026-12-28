@@ -12,5 +12,5 @@ Lightweight Tampermonkey userscript that automatically redirects mobile Taobao &
 
 ## Installation
 1. Install [Tampermonkey](https://www.tampermonkey.net/).
-2. **[Click here to install the script]([https://raw.githubusercontent.com/<YOUR_USERNAME>/taobao-mobile-to-desktop/main/taobao-mobile-to-desktop.user.js](https://greasyfork.org/en/scripts/613369-taobao-mobile-to-desktop))**
+2. **[Click here to install the script](https://greasyfork.org/en/scripts/613369-taobao-mobile-to-desktop)**
 3. Click **Install** when Tampermonkey prompts you.
