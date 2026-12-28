@@ -137,4 +137,47 @@
         if (!canRedirect(itemId)) return;
 
         // 4. Preserve Tmall vs Taobao destination
-        const targetHost
+        const targetHost = url.hostname.includes('tmall')
+            ? 'https://detail.tmall.com/item.htm'
+            : 'https://item.taobao.com/item.htm';
+
+        const destination = skuId
+            ? `${targetHost}?id=${itemId}&skuId=${skuId}`
+            : `${targetHost}?id=${itemId}`;
+
+        log('Redirecting to', destination);
+        window.location.replace(destination);
+    }
+
+    // Prefer native Navigation API; fall back to History API hooks
+    function hookSpaNavigation() {
+        if (window.navigation) {
+            window.navigation.addEventListener('currententrychange', () => {
+                queueMicrotask(handleNavigation);
+            });
+            return;
+        }
+
+        const origPushState = history.pushState;
+        const origReplaceState = history.replaceState;
+
+        history.pushState = function (...args) {
+            const result = origPushState.apply(this, args);
+            handleNavigation();
+            return result;
+        };
+
+        history.replaceState = function (...args) {
+            const result = origReplaceState.apply(this, args);
+            handleNavigation();
+            return result;
+        };
+
+        window.addEventListener('popstate', handleNavigation);
+        window.addEventListener('hashchange', handleNavigation);
+    }
+
+    registerMenu();
+    handleNavigation();
+    hookSpaNavigation();
+})();
