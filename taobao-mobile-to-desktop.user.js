@@ -1,8 +1,8 @@
 // ==UserScript==
 // @name         Taobao Mobile to Desktop
 // @namespace    https://github.com/elsenchai/taobao-mobile-to-desktop
-// @version      2.0
-// @description  Redirect mobile Taobao item links to desktop with fallback parsing and loop protection
+// @version      2.1
+// @description  Redirect mobile Taobao item links to desktop with fallback parsing, loop protection, and mos.m.taobao.com shunt fix
 // @license      MIT
 // @match        *://*.m.taobao.com/*
 // @match        *://m.intl.taobao.com/*
@@ -12,6 +12,8 @@
 // @exclude      *://*.m.taobao.com/*/login*
 // @exclude      *://*.m.taobao.com/*/cart*
 // @exclude      *://*.m.taobao.com/*/order*
+// @updateURL    https://raw.githubusercontent.com/elsenchai/taobao-mobile-to-desktop/main/taobao-mobile-to-desktop.user.js
+// @downloadURL  https://raw.githubusercontent.com/elsenchai/taobao-mobile-to-desktop/main/taobao-mobile-to-desktop.user.js
 // @run-at       document-start
 // @grant        none
 // ==/UserScript==
@@ -21,6 +23,12 @@
 
     const url = new URL(window.location.href);
     const fullHref = url.href;
+
+    // 0. Redirect bare uland -> mos.m.taobao.com/itaobao/aitbh5 shunt page back to desktop Taobao
+    if (url.hostname === 'mos.m.taobao.com' && url.pathname.startsWith('/itaobao/aitbh5')) {
+        window.location.replace('https://www.taobao.com/');
+        return;
+    }
 
     // 1. Only run on likely product/detail URLs so non-product pages aren't touched
     const looksLikeItemPage =
