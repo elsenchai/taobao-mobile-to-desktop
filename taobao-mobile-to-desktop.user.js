@@ -115,4 +115,54 @@
             return;
         }
 
-        // 1. Only
+        // 1. Only run on likely product/detail URLs
+        const looksLikeItemPage =
+            /\/(detail|item)/i.test(url.pathname) ||
+            url.searchParams.has('id') ||
+            url.searchParams.has('itemId') ||
+            /[?#&](id|itemId)=\d+/i.test(url.hash);
+
+        if (!looksLikeItemPage) return;
+
+        // 2. Extract item ID
+        const itemId = extractItemId(url);
+        if (!itemId) return;
+
+        // 3. Guard against redirect loops
+        if (!canRedirect(itemId)) return;
+
+        // 4. Preserve Tmall vs Taobao destination
+        const targetHost = url.hostname.includes('tmall')
+            ? 'https://detail.tmall.com/item.htm'
+            : 'https://item.taobao.com/item.htm';
+
+        const destination = `${targetHost}?id=${itemId}`;
+        log('Redirecting to', destination);
+        window.location.replace(destination);
+    }
+
+    // Hook SPA history changes without touching page globals
+    function hookSpaNavigation() {
+        const origPushState = history.pushState;
+        const origReplaceState = history.replaceState;
+
+        history.pushState = function (...args) {
+            const result = origPushState.apply(this, args);
+            handleNavigation();
+            return result;
+        };
+
+        history.replaceState = function (...args) {
+            const result = origReplaceState.apply(this, args);
+            handleNavigation();
+            return result;
+        };
+
+        window.addEventListener('popstate', handleNavigation);
+        window.addEventListener('hashchange', handleNavigation);
+    }
+
+    registerMenu();
+    handleNavigation();
+    hookSpaNavigation();
+})();
