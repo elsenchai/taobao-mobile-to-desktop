@@ -13,6 +13,8 @@
 // @exclude      *://*.m.taobao.com/*/login*
 // @exclude      *://*.m.taobao.com/*/cart*
 // @exclude      *://*.m.taobao.com/*/order*
+// @homepageURL  https://github.com/elsenchai/taobao-mobile-to-desktop
+// @supportURL   https://github.com/elsenchai/taobao-mobile-to-desktop/issues
 // @updateURL    https://raw.githubusercontent.com/elsenchai/taobao-mobile-to-desktop/main/taobao-mobile-to-desktop.user.js
 // @downloadURL  https://raw.githubusercontent.com/elsenchai/taobao-mobile-to-desktop/main/taobao-mobile-to-desktop.user.js
 // @run-at       document-start
