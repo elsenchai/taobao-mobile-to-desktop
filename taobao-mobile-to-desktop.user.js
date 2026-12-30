@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Taobao Mobile to Desktop
 // @namespace    https://github.com/elsenchai/taobao-mobile-to-desktop
-// @version      3.2
+// @version      3.3
 // @description  Redirect mobile Taobao/Tmall item links to desktop with SKU preservation, 0-account pause toggle, SPA navigation support, cross-origin loop kick-out, and shunt fix. Zero tracking, zero external dependencies.
 // @license      MIT
 // @homepageURL  https://github.com/elsenchai/taobao-mobile-to-desktop
@@ -32,7 +32,7 @@
 
     // Loop protection tuning
     const WINDOW_MS = 15_000;       // Window to count repeated redirects for the same item
-    const MAX_ATTEMPTS = 2;         // Kick out if redirected >= 2 times within WINDOW_MS
+    const MAX_ATTEMPTS = 3;         // Kick out if redirected >= 3 times within WINDOW_MS
     const KICKOUT_MS = 60_000;      // Stay hands-off for 60s after detecting a loop
 
     // In-code exclusions (protects against SPA navigation bypassing @exclude)
@@ -182,22 +182,13 @@
             return;
         }
 
-        // 1. Only run on likely product/detail URLs
-        const looksLikeItemPage =
-            /\/(detail|item)/i.test(url.pathname) ||
-            url.searchParams.has('id') ||
-            url.searchParams.has('itemId') ||
-            /[?#&](id|itemId)=\d+/i.test(url.hash);
-
-        if (!looksLikeItemPage) return;
-
-        // 2. Extract item ID (and optional numeric skuId)
+        // 1. Extract item ID (single source of truth for id/itemId/item_id/num_iid/path)
         const itemId = extractItemId(url);
         if (!itemId) return;
 
         const skuId = getNumericParam(url, ['skuId', 'sku_id']);
 
-        // 3. Preserve Tmall vs Taobao destination
+        // 2. Preserve Tmall vs Taobao destination
         const targetHost = url.hostname.includes('tmall')
             ? 'https://detail.tmall.com/item.htm'
             : 'https://item.taobao.com/item.htm';
@@ -206,13 +197,13 @@
             ? `${targetHost}?id=${itemId}&skuId=${skuId}`
             : `${targetHost}?id=${itemId}`;
 
-        // 4. Bail out if already on the exact target URL
+        // 3. Bail out if already on the exact target URL
         if (url.href === destination) {
             log('Already on clean desktop URL');
             return;
         }
 
-        // 5. Guard against cross-origin redirect loops (auto kick-out)
+        // 4. Guard against cross-origin redirect loops (auto kick-out)
         if (!canRedirect(itemId)) return;
 
         log('Redirecting to', destination);
