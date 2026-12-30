@@ -1,8 +1,8 @@
 // ==UserScript==
 // @name         Taobao Mobile to Desktop
 // @namespace    https://github.com/elsenchai/taobao-mobile-to-desktop
-// @version      3.1
-// @description  Redirect mobile Taobao/Tmall item links to desktop with SKU preservation, 0-account pause toggle, SPA navigation support, loop protection, and shunt fix. Zero tracking, zero external dependencies.
+// @version      3.2
+// @description  Redirect mobile Taobao/Tmall item links to desktop with SKU preservation, 0-account pause toggle, SPA navigation support, cross-origin loop kick-out, and shunt fix. Zero tracking, zero external dependencies.
 // @license      MIT
 // @homepageURL  https://github.com/elsenchai/taobao-mobile-to-desktop
 // @supportURL   https://github.com/elsenchai/taobao-mobile-to-desktop/issues
@@ -29,7 +29,14 @@
     const DEBUG = false;
     const PAUSED_KEY = 'tb_desktop_paused';
     const GUARD_KEY = 'tb_desktop_redirect_guard';
-    const COOLDOWN_MS = 10_000;
+
+    // Loop protection tuning
+    const WINDOW_MS = 15_000;       // Window to count repeated redirects for the same item
+    const MAX_ATTEMPTS = 2;         // Kick out if redirected >= 2 times within WINDOW_MS
+    const KICKOUT_MS = 60_000;      // Stay hands-off for 60s after detecting a loop
+
+    // In-code exclusions (protects against SPA navigation bypassing @exclude)
+    const BLOCKED_PATH_RE = /\/(login|cart|order|pay|cashier|app\/im|logout|sec)\b/i;
 
     function log(...args) {
         if (DEBUG) {
@@ -37,7 +44,6 @@
         }
     }
 
-    // Tampermonkey popup menu toggle (great for 0-account browsing)
     function isPaused() {
         return GM_getValue(PAUSED_KEY, false);
     }
@@ -78,22 +84,73 @@
         const fromParams = getNumericParam(url, ['id', 'itemId', 'item_id', 'num_iid']);
         if (fromParams) return fromParams;
 
-        // Path-based formats (e.g. /item/123456.htm or /detail/123456)
-        const pathMatch = url.href.match(/\/(?:item|detail)\/(\d+)(?:\.htm|\/|$|\?)/i);
+        // Match strictly against pathname so tracking params/hashes never spoof an item ID
+        const pathMatch = url.pathname.match(/\/(?:item|detail)\/(\d+)(?:\.htm|\/|$)/i);
         return pathMatch ? pathMatch[1] : null;
     }
 
+    /**
+     * Cross-origin loop guard using GM storage.
+     * Detects ping-pong loops (mobile -> desktop -> login -> mobile) and auto kicks out.
+     */
     function canRedirect(itemId) {
+        const now = Date.now();
+        let state = null;
+
         try {
-            const last = JSON.parse(sessionStorage.getItem(GUARD_KEY) || 'null');
-            if (last && last.id === itemId && Date.now() - last.time < COOLDOWN_MS) {
-                log(`Loop guard blocked repeat redirect for item ${itemId}`);
+            state = GM_getValue(GUARD_KEY, null);
+            if (typeof state === 'string') {
+                state = JSON.parse(state);
+            }
+        } catch (_) {
+            state = null;
+        }
+
+        if (state && state.id === itemId) {
+            // Currently kicked out due to an earlier loop
+            if (state.kickedUntil && now < state.kickedUntil) {
+                const remaining = Math.ceil((state.kickedUntil - now) / 1000);
+                log(`Loop kick-out active for item ${itemId} (${remaining}s remaining)`);
                 return false;
             }
-            sessionStorage.setItem(GUARD_KEY, JSON.stringify({ id: itemId, time: Date.now() }));
+
+            // Still inside the rapid-repeat detection window
+            if (now - state.time < WINDOW_MS) {
+                const nextCount = (state.count || 1) + 1;
+
+                if (nextCount >= MAX_ATTEMPTS) {
+                    // Trip the circuit breaker and kick out
+                    GM_setValue(GUARD_KEY, {
+                        id: itemId,
+                        time: now,
+                        count: nextCount,
+                        kickedUntil: now + KICKOUT_MS,
+                    });
+                    log(`Loop detected for item ${itemId}! Kicking out for ${KICKOUT_MS / 1000}s`);
+                    return false;
+                }
+
+                GM_setValue(GUARD_KEY, {
+                    id: itemId,
+                    time: now,
+                    count: nextCount,
+                    kickedUntil: 0,
+                });
+                return true;
+            }
+        }
+
+        // First seen (or previous window expired): record attempt #1
+        try {
+            GM_setValue(GUARD_KEY, {
+                id: itemId,
+                time: now,
+                count: 1,
+                kickedUntil: 0,
+            });
             return true;
         } catch (_) {
-            // Fail safely if sessionStorage is unavailable
+            // Fail safely if GM storage somehow throws
             return false;
         }
     }
@@ -111,8 +168,15 @@
             return;
         }
 
+        // Never touch login, cart, order, payment, or IM routes (even via SPA nav)
+        if (BLOCKED_PATH_RE.test(url.pathname)) {
+            log('Blocked path skipped:', url.pathname);
+            return;
+        }
+
         // 0. Redirect bare uland -> mos.m.taobao.com/itaobao/aitbh5 shunt back to desktop Taobao
         if (url.hostname === 'mos.m.taobao.com' && url.pathname.startsWith('/itaobao/aitbh5')) {
+            if (!canRedirect('__aitbh5_home__')) return;
             log('Redirecting mos.m.taobao.com aitbh5 shunt to desktop home');
             window.location.replace('https://www.taobao.com/');
             return;
@@ -133,10 +197,7 @@
 
         const skuId = getNumericParam(url, ['skuId', 'sku_id']);
 
-        // 3. Guard against redirect loops
-        if (!canRedirect(itemId)) return;
-
-        // 4. Preserve Tmall vs Taobao destination
+        // 3. Preserve Tmall vs Taobao destination
         const targetHost = url.hostname.includes('tmall')
             ? 'https://detail.tmall.com/item.htm'
             : 'https://item.taobao.com/item.htm';
@@ -145,11 +206,19 @@
             ? `${targetHost}?id=${itemId}&skuId=${skuId}`
             : `${targetHost}?id=${itemId}`;
 
+        // 4. Bail out if already on the exact target URL
+        if (url.href === destination) {
+            log('Already on clean desktop URL');
+            return;
+        }
+
+        // 5. Guard against cross-origin redirect loops (auto kick-out)
+        if (!canRedirect(itemId)) return;
+
         log('Redirecting to', destination);
         window.location.replace(destination);
     }
 
-    // Prefer native Navigation API; fall back to History API hooks
     function hookSpaNavigation() {
         if (window.navigation) {
             window.navigation.addEventListener('currententrychange', () => {
