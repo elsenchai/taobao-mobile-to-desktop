@@ -2,7 +2,7 @@
 
 ![CI](https://github.com/elsenchai/taobao-mobile-to-desktop/actions/workflows/lint.yml/badge.svg)
 [![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](https://www.gnu.org/licenses/gpl-3.0)
-![Version](https://img.shields.io/badge/version-3.3-orange.svg)
+![Version](https://img.shields.io/badge/version-3.4-orange.svg)
 [![Greasy Fork](https://img.shields.io/greasyfork/dt/613369?label=Greasy%20Fork%20Installs&color=670000)](https://greasyfork.org/en/scripts/613369-taobao-mobile-to-desktop)
 
 A lightweight, self-updating Tampermonkey userscript that automatically redirects mobile Taobao & Tmall item links (`m.taobao.com`, `m.intl.taobao.com`, `world.taobao.com`, etc.) to their desktop counterparts—with SKU preservation, cross-origin loop kick-out, SPA navigation support, and a built-in pause toggle for logged-out browsing.
