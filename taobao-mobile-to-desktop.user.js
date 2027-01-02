@@ -3,7 +3,7 @@
 // @namespace    https://github.com/elsenchai/taobao-mobile-to-desktop
 // @version      3.3
 // @description  Redirect mobile Taobao/Tmall item links to desktop with SKU preservation, 0-account pause toggle, SPA navigation support, cross-origin loop kick-out, and shunt fix. Zero tracking, zero external dependencies.
-// @license      GPL v3
+// @license      GPL-3.0-or-later
 // @homepageURL  https://github.com/elsenchai/taobao-mobile-to-desktop
 // @supportURL   https://github.com/elsenchai/taobao-mobile-to-desktop/issues
 // @icon         https://img.alicdn.com/tfs/TB1yvFEXgMPMeJjy1XdXXasrXXa-192-192.png
