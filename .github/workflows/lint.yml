@@ -1,23 +1,17 @@
-name: Lint & Check
+name: Lint
 
-on: [push, pull_request]
+on:
+  push:
+    branches: [main]
+  pull_request:
 
 jobs:
   check:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-
       - uses: actions/setup-node@v4
         with:
-          node-version: 22
-
-      - name: Syntax check userscript
-        run: node --check taobao-mobile-to-desktop.user.js
-
-      - name: Check DEBUG flag is false
-        run: |
-          if grep -qE "^\s*const DEBUG\s*=\s*true;" taobao-mobile-to-desktop.user.js; then
-            echo "Error: DEBUG is set to true in taobao-mobile-to-desktop.user.js"
-            exit 1
-          fi
+          node-version: 20
+      - name: Check JS syntax
+        run: node --check pixiv-skip-jump.user.js
