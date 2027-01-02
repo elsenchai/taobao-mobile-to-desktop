@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Taobao Mobile to Desktop
 // @namespace    https://github.com/elsenchai/taobao-mobile-to-desktop
-// @version      3.3
+// @version      3.4
 // @description  Redirect mobile Taobao/Tmall item links to desktop with SKU preservation, 0-account pause toggle, SPA navigation support, cross-origin loop kick-out, and shunt fix. Zero tracking, zero external dependencies.
 // @license      GPL-3.0-or-later
 // @homepageURL  https://github.com/elsenchai/taobao-mobile-to-desktop
@@ -21,6 +21,7 @@
 // @grant        GM_getValue
 // @grant        GM_setValue
 // @grant        GM_registerMenuCommand
+// @grant        unsafeWindow
 // ==/UserScript==
 
 (function () {
@@ -211,30 +212,33 @@
     }
 
     function hookSpaNavigation() {
-        if (window.navigation) {
-            window.navigation.addEventListener('currententrychange', () => {
+        const pageWin = typeof unsafeWindow !== 'undefined' ? unsafeWindow : window;
+
+        if (pageWin.navigation) {
+            pageWin.navigation.addEventListener('currententrychange', () => {
                 queueMicrotask(handleNavigation);
             });
             return;
         }
 
-        const origPushState = history.pushState;
-        const origReplaceState = history.replaceState;
+        const pageHistory = pageWin.history;
+        const origPushState = pageHistory.pushState;
+        const origReplaceState = pageHistory.replaceState;
 
-        history.pushState = function (...args) {
+        pageHistory.pushState = function (...args) {
             const result = origPushState.apply(this, args);
             handleNavigation();
             return result;
         };
 
-        history.replaceState = function (...args) {
+        pageHistory.replaceState = function (...args) {
             const result = origReplaceState.apply(this, args);
             handleNavigation();
             return result;
         };
 
-        window.addEventListener('popstate', handleNavigation);
-        window.addEventListener('hashchange', handleNavigation);
+        pageWin.addEventListener('popstate', handleNavigation);
+        pageWin.addEventListener('hashchange', handleNavigation);
     }
 
     registerMenu();
