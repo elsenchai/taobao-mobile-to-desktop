@@ -78,4 +78,4 @@ Desktop Taobao (`item.taobao.com` / `detail.tmall.com`) enforces a server-side l
 
 ### License
 
-[MIT](LICENSE)
+[GPL v3](LICENSE)
